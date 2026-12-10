@@ -1,0 +1,33 @@
+name: SenCraftClearEntity
+main: com.sencraft.clearentity.SenCraftClearEntityPlugin
+version: '${pluginVersion}'
+api-version: '26.2'
+description: Scheduled cleanup plus density-triggered automatic cleanup.
+authors: [sensen1234]
+
+commands:
+  sce:
+    description: SenCraftClearEntity commands.
+    usage: /sce [entity|clear|reload]
+
+permissions:
+  sce.*:
+    description: Grants all SenCraftClearEntity permissions.
+    default: op
+    children:
+      sce.help: true
+      sce.entity: true
+      sce.clear: true
+      sce.reload: true
+  sce.help:
+    description: Show SenCraftClearEntity help.
+    default: false
+  sce.entity:
+    description: View entity counts.
+    default: false
+  sce.clear:
+    description: Run the scheduled cleanup immediately.
+    default: false
+  sce.reload:
+    description: Reload the SenCraftClearEntity configuration.
+    default: false

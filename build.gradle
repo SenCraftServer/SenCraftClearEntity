@@ -1,0 +1,65 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.sencraft'
+version = '26.2'
+
+repositories {
+    // 优先用本机 Maven 仓库里已安装的 spigot-api 快照（%USERPROFILE%\.m2）。
+    // 这样 hub.spigotmc.org 不可达时，构建和 IDE 的 Gradle 导入都还能解析依赖。
+    mavenLocal {
+        content {
+            includeModule('org.spigotmc', 'spigot-api')
+        }
+    }
+    mavenCentral()
+    // 本机没有这份依赖时才回退到官方快照库。只让 spigot-api 走这个仓库，
+    // 避免其它依赖去 spigotmc 上找、拖慢解析。
+    maven {
+        name = 'spigotmc'
+        url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
+        content {
+            includeModule('org.spigotmc', 'spigot-api')
+        }
+    }
+}
+
+// spigot-api 是按 Minecraft 版本发布的 SNAPSHOT：Gradle 默认每 24 小时回源校验一次。
+// 网络不通（例如本地代理没开）时，整条依赖会被判成 "Unresolved dependency"，
+// IDE 里随之所有 org.bukkit.* 都标红。这里让 Gradle 直接用本地缓存，
+// 只有显式执行 `gradlew build --refresh-dependencies` 时才重新联网拉取。
+configurations.configureEach {
+    resolutionStrategy.cacheChangingModulesFor 365, 'days'
+}
+
+dependencies {
+    compileOnly 'org.spigotmc:spigot-api:26.2-R0.1-SNAPSHOT'
+    compileOnly 'org.yaml:snakeyaml:2.6' // supplied by the 26.2 server
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // A Java 25 toolchain is needed to compile against the 26.2 API, but the
+    // plugin itself uses only Java 17 language/runtime features.
+    options.release = 17
+}
+
+def pluginVersion = version.toString()
+tasks.processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property 'pluginVersion', pluginVersion
+    filesMatching('plugin.yml') {
+        expand(pluginVersion: pluginVersion)
+    }
+}
+
+tasks.jar {
+    archiveBaseName = 'SenCraftClearEntity'
+}
